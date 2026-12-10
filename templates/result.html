@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Result — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="container result-wrapper">
+  <div class="result-card">
+    <div class="result-banner {{ result.overall_category }}">
+      <div class="result-status-group">
+        <div class="result-status-icon" aria-hidden="true">
+          {% if result.overall_category == 'green' %}
+            <i data-lucide="check-circle-2"></i>
+          {% elif result.overall_category == 'red' %}
+            <i data-lucide="alert-octagon"></i>
+          {% else %}
+            <i data-lucide="help-circle"></i>
+          {% endif %}
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">
+            {% if result.analysis_type == 'text' %}
+              Text Analysis Result
+            {% elif result.analysis_type == 'image' %}
+              Image Analysis Result
+            {% else %}
+              Combined Multimodal Assessment
+            {% endif %}
+          </div>
+          <h1 class="result-label">{{ result.overall_label }}</h1>
+        </div>
+      </div>
+
+      <div class="result-confidence-box">
+        {% if result.confidence is not none %}
+          <div class="confidence-value">{{ "%.2f"|format(result.confidence) }}%</div>
+          <div class="confidence-caption">Text Model Confidence</div>
+        {% else %}
+          <div class="confidence-value" style="font-size:1.15rem;">Technical Inspection</div>
+          <div class="confidence-caption">No Invented Image Score</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="result-body">
+      {% if result.confidence is not none %}
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--text-gray);">
+          <span>Text Classifier Probability ({{ result.text_analysis.raw_label }})</span>
+          <strong>{{ "%.2f"|format(result.confidence) }}%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="{{ result.confidence }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill {{ result.overall_category }}" style="width: {{ result.confidence }}%;"></div>
+        </div>
+      {% endif %}
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Analysis Mode</div>
+          <div class="meta-value" style="text-transform:capitalize;">{{ result.analysis_type }}</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Assessment Category</div>
+          <div class="meta-value">
+            {% if result.overall_category == 'green' %}
+              Likely Real / No Concerning Indicators
+            {% elif result.overall_category == 'red' %}
+              Potentially Misleading / Manipulation Indicators
+            {% else %}
+              Uncertain / Insufficient Evidence
+            {% endif %}
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Analysis Date (UTC)</div>
+          <div class="meta-value">{{ result.analyzed_at }}</div>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <h2 style="margin:0;font-size:1.05rem;">Overall Assessment Summary</h2>
+          <span class="badge badge-{{ result.overall_category }}">{{ result.overall_label }}</span>
+        </div>
+        <p style="margin:0;color:var(--text-gray);font-size:0.94rem;">{{ result.overall_summary }}</p>
+      </div>
+
+      {% if result.image_filename %}
+        <div class="component-card">
+          <h2 style="margin:0 0 12px;font-size:1.05rem;">Uploaded Image Preview</h2>
+          <img
+            src="{{ url_for('uploaded_file', filename=result.image_filename) }}"
+            alt="Submitted news image"
+            style="max-height:320px;border-radius:10px;border:1px solid var(--border);margin:0 auto;"
+          >
+        </div>
+      {% endif %}
+
+      {% if result.news_text %}
+        <h2 style="font-size:1.02rem;margin:0 0 8px;">Submitted News Text</h2>
+        <div class="submitted-news-box">{{ result.news_text }}</div>
+      {% endif %}
+
+      {% if result.text_analysis %}
+        <div class="component-card">
+          <div class="component-header">
+            <h2 style="margin:0;font-size:1.05rem;">1. Text Classification Breakdown</h2>
+            <span class="badge badge-{{ result.text_analysis.category }}">{{ result.text_analysis.prediction }}</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.93rem;color:var(--text-gray);">
+            {{ result.text_analysis.explanation }}
+          </p>
+          {% if result.text_analysis.top_terms %}
+            <div style="font-size:0.84rem;color:var(--text-gray);">
+              <strong>Notable TF-IDF Terms:</strong> {{ result.text_analysis.top_terms|join(", ") }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if result.image_analysis %}
+        <div class="component-card">
+          <div class="component-header">
+            <h2 style="margin:0;font-size:1.05rem;">2. Image Technical &amp; Metadata Report</h2>
+            <span class="badge badge-{{ result.image_analysis.category }}">{{ result.image_analysis.assessment }}</span>
+          </div>
+          <p style="margin:0 0 14px;font-size:0.93rem;color:var(--text-gray);">
+            {{ result.image_analysis.summary }}
+          </p>
+
+          {% if result.image_analysis.dimensions %}
+            <div class="meta-grid" style="margin-bottom:14px;">
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">Format &amp; Dimensions</div>
+                <div class="meta-value">{{ result.image_analysis.format }} — {{ result.image_analysis.dimensions }}</div>
+              </div>
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">File Size &amp; Mode</div>
+                <div class="meta-value">{{ result.image_analysis.file_size_kb }} KB ({{ result.image_analysis.mode }})</div>
+              </div>
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">Camera / Software EXIF</div>
+                <div class="meta-value">{{ result.image_analysis.camera_info }} / {{ result.image_analysis.software }}</div>
+              </div>
+            </div>
+
+            <div class="meta-grid" style="margin-bottom:14px;">
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">Capture Date</div>
+                <div class="meta-value">{{ result.image_analysis.capture_date }}</div>
+              </div>
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">Perceptual dHash</div>
+                <div class="meta-value" style="font-family:monospace;font-size:0.85rem;">{{ result.image_analysis.dhash }}</div>
+              </div>
+              <div class="meta-box" style="background:var(--white);">
+                <div class="meta-label">Sharpness / Contrast</div>
+                <div class="meta-value">{{ result.image_analysis.sharpness_score }} / {{ result.image_analysis.contrast_std }}</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.84rem;color:var(--text-gray);margin-bottom:10px;">
+              <strong>SHA-256:</strong> <code style="word-break:break-all;">{{ result.image_analysis.sha256 }}</code>
+            </div>
+
+            <div style="font-size:0.86rem;color:var(--text-gray);margin-bottom:10px;">
+              <strong>Provenance Check:</strong> {{ result.image_analysis.provenance.status }}
+            </div>
+          {% endif %}
+
+          {% if result.image_analysis.checks_performed %}
+            <div style="font-size:0.87rem;margin-bottom:8px;"><strong>Checks Performed:</strong></div>
+            <ul style="margin:0 0 10px;padding-left:18px;font-size:0.86rem;color:var(--text-gray);">
+              {% for chk in result.image_analysis.checks_performed %}
+                <li>{{ chk }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if result.image_analysis.findings %}
+            <div style="font-size:0.87rem;margin-bottom:6px;"><strong>Observed Findings:</strong></div>
+            <ul style="margin:0;padding-left:18px;font-size:0.86rem;color:var(--text-gray);">
+              {% for finding in result.image_analysis.findings %}
+                <li>{{ finding }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if result.consistency_analysis %}
+        <div class="component-card">
+          <div class="component-header">
+            <h2 style="margin:0;font-size:1.05rem;">3. Text–Image Consistency Analysis</h2>
+            <span class="badge badge-{{ result.consistency_analysis.category }}">{{ result.consistency_analysis.status }}</span>
+          </div>
+          <p style="margin:0;font-size:0.93rem;color:var(--text-gray);">
+            {{ result.consistency_analysis.details }}
+          </p>
+        </div>
+      {% endif %}
+
+      <div class="disclaimer-box">
+        <i data-lucide="info" style="width:18px;height:18px;color:var(--indigo);flex-shrink:0;margin-top:2px;" aria-hidden="true"></i>
+        <div>
+          <strong>Educational Disclaimer &amp; Limitations:</strong> {{ disclaimer_text }}
+          {% if result.image_analysis and result.image_analysis.limitations_note %}
+            <div style="margin-top:6px;">{{ result.image_analysis.limitations_note }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if not result.saved_to_history %}
+        <div class="alert alert-info" style="margin-bottom:20px;">
+          <div class="alert-content">
+            <span>
+              <a href="{{ url_for('login') }}"><strong>Log in</strong></a> or
+              <a href="{{ url_for('register') }}"><strong>register</strong></a> to save future text,
+              image, and multimodal analyses to your personal dashboard and history.
+            </span>
+          </div>
+        </div>
+      {% endif %}
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <a href="{{ url_for('detect') }}" class="btn btn-primary">New Text Analysis</a>
+        <a href="{{ url_for('image_detect') }}" class="btn btn-blue">New Image Analysis</a>
+        <a href="{{ url_for('combined_detect') }}" class="btn btn-secondary">New Combined Analysis</a>
+        {% if current_user %}
+          <a href="{{ url_for('history') }}" class="btn btn-secondary">View History</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

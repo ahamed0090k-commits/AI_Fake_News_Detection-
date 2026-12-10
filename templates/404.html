@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="text-align:center;">
+    <span class="section-tag">Error 404</span>
+    <h1 style="margin:8px 0 10px;font-size:2rem;">Page Not Found</h1>
+    <p style="color:var(--text-gray);margin-bottom:24px;">
+      The page or prediction record you requested could not be found or you do not have permission
+      to access it.
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+      <a href="{{ url_for('detect') }}" class="btn btn-secondary">Detect News</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

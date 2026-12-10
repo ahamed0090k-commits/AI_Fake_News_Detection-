@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Image News Analysis — VeriNews AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="mode-tabs" aria-label="Analysis Modes">
+      <a href="{{ url_for('detect') }}" class="mode-tab">Option A: Text Analysis</a>
+      <a href="{{ url_for('image_detect') }}" class="mode-tab active">Option B: Image Analysis</a>
+      <a href="{{ url_for('combined_detect') }}" class="mode-tab">Option C: Text + Image</a>
+    </div>
+    <span class="section-tag">Mode 2 — Computer Vision &amp; Metadata Inspection</span>
+    <h1 class="page-title">Image-Based News Verification</h1>
+    <p class="page-subtitle">
+      Upload a news photograph, social media image, or screenshot to inspect file validity,
+      dimensions, EXIF metadata, hashes, and visual integrity indicators.
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="alert alert-danger" id="clientValidationMsg" style="display:none;" role="alert"></div>
+
+  <div class="detect-layout">
+    <div class="card">
+      <form
+        action="{{ url_for('image_detect') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        data-analysis-form="image"
+        novalidate
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label class="form-label" for="image_file">Upload News Image (JPG, JPEG, PNG, WEBP — max {{ max_image_mb }} MB)</label>
+
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop image here or click to browse">
+          <div class="drop-zone-icon" aria-hidden="true">
+            <i data-lucide="upload-cloud"></i>
+          </div>
+          <div style="font-weight:600;margin-bottom:4px;">Drag &amp; drop an image here</div>
+          <div style="font-size:0.86rem;color:var(--text-gray);margin-bottom:14px;">
+            Supported formats: JPG, JPEG, PNG, WEBP up to {{ max_image_mb }} MB
+          </div>
+          <button type="button" id="browseImageBtn" class="btn btn-secondary btn-sm">
+            Browse Image
+          </button>
+          <input
+            type="file"
+            id="image_file"
+            name="image_file"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            data-max-mb="{{ max_image_mb }}"
+            style="display:none;"
+          >
+        </div>
+
+        <div class="image-preview-box" id="imagePreviewBox">
+          <img id="imagePreviewImg" class="image-preview-img" src="" alt="Uploaded image preview">
+          <div class="image-preview-meta">
+            <div>
+              <strong id="imagePreviewName"></strong>
+              <span id="imagePreviewSize" style="margin-left:8px;"></span>
+            </div>
+            <button type="button" id="removeImageBtn" class="btn btn-ghost-danger btn-sm">
+              Remove Image
+            </button>
+          </div>
+        </div>
+
+        <div class="detect-actions">
+          <button type="submit" id="analyseBtn" class="btn btn-primary btn-lg">
+            <i data-lucide="scan-search" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Analyse Image
+          </button>
+        </div>
+
+        <div class="loading-indicator" id="loadingIndicator" aria-live="polite">
+          <div class="loading-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Validating image bytes, extracting metadata, and computing OpenCV checks...</span>
+          </div>
+          <div class="upload-progress-track"><div class="upload-progress-bar"></div></div>
+        </div>
+      </form>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <h2 class="card-title">What This Analysis Checks</h2>
+        <ul style="margin:8px 0 0;padding-left:18px;color:var(--text-gray);font-size:0.9rem;">
+          <li>True file format &amp; pixel decoding (Pillow + OpenCV)</li>
+          <li>Image dimensions, aspect ratio, color mode &amp; size</li>
+          <li>EXIF camera, capture date &amp; editing software metadata</li>
+          <li>SHA-256 &amp; perceptual dHash + local provenance check</li>
+          <li>OpenCV sharpness, contrast &amp; JPEG ELA residuals</li>
+        </ul>
+      </div>
+
+      <div class="disclaimer-box" style="margin-bottom:0;">
+        <i data-lucide="info" style="width:18px;height:18px;color:var(--indigo);flex-shrink:0;" aria-hidden="true"></i>
+        <span>
+          Missing EXIF metadata is common on social media and is <strong>not</strong> treated as
+          proof of tampering. When reliable evidence is absent, the system reports
+          <strong>Insufficient evidence</strong> or <strong>Uncertain</strong>.
+        </span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

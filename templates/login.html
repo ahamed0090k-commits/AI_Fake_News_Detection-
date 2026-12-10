@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Login — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <span class="section-tag">Welcome Back</span>
+      <h1 style="margin:0 0 6px;font-size:1.6rem;">Sign In to Your Account</h1>
+      <p style="margin:0;color:var(--text-gray);font-size:0.93rem;">
+        Access your personal dashboard and saved prediction history.
+      </p>
+    </div>
+
+    <form action="{{ url_for('login', next=request.args.get('next', '')) }}" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          value="{{ email }}"
+          placeholder="you@example.com"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        Login
+      </button>
+    </form>
+
+    <div class="form-footer-link">
+      Don't have an account? <a href="{{ url_for('register') }}"><strong>Register now</strong></a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <span class="section-tag">Get Started</span>
+      <h1 style="margin:0 0 6px;font-size:1.6rem;">Create Your Account</h1>
+      <p style="margin:0;color:var(--text-gray);font-size:0.93rem;">
+        Save your news predictions and access your personal analytics dashboard.
+      </p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="full_name" class="form-label">Full Name</label>
+        <input
+          type="text"
+          id="full_name"
+          name="full_name"
+          class="form-control"
+          value="{{ form_data.full_name }}"
+          placeholder="Enter your full name"
+          minlength="2"
+          maxlength="100"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          value="{{ form_data.email }}"
+          placeholder="you@example.com"
+          maxlength="254"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Create a strong password"
+          minlength="8"
+          maxlength="128"
+          required
+        >
+        <div class="form-hint">
+          Minimum 8 characters, including uppercase, lowercase, and at least one number.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">Confirm Password</label>
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          class="form-control"
+          placeholder="Re-enter your password"
+          minlength="8"
+          maxlength="128"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        Create Account
+      </button>
+    </form>
+
+    <div class="form-footer-link">
+      Already have an account? <a href="{{ url_for('login') }}"><strong>Login here</strong></a>
+    </div>
+  </div>
+</div>
+{% endblock %}

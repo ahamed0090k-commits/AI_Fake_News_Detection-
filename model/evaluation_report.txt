@@ -1,0 +1,55 @@
+AI-BASED FAKE NEWS DETECTION SYSTEM - MODEL EVALUATION REPORT
+======================================================================
+Generated At (UTC): 2026-12-08 12:26:19 UTC
+Algorithm: TF-IDF Vectorizer + Logistic Regression (class_weight='balanced')
+Train/Test Split: Stratified 80/20 (random_state=42)
+
+1. DATASET INSPECTION SUMMARY
+----------------------------------------------------------------------
+Raw Fake.csv rows        : 23481
+Raw True.csv rows        : 21417
+Empty rows removed       : 9
+Duplicate rows removed   : 6063
+Final usable samples     : 38826
+  - Fake News (label=0)  : 17900
+  - Real News (label=1)  : 20926
+Rows mentioning (Reuters): 20766
+Training samples         : 31060
+Testing samples          : 7766
+
+2. TEST SET EVALUATION METRICS
+----------------------------------------------------------------------
+Accuracy                 : 0.9911 (99.11%)
+Precision (weighted)     : 0.9911
+Recall (weighted)        : 0.9911
+F1-Score (weighted)      : 0.9911
+Precision (Fake=0)       : 0.9927
+Recall (Fake=0)          : 0.9880
+F1-Score (Fake=0)        : 0.9903
+Precision (Real=1)       : 0.9898
+Recall (Real=1)          : 0.9938
+F1-Score (Real=1)        : 0.9918
+
+3. CONFUSION MATRIX (rows=Actual [Fake=0, Real=1], cols=Predicted [Fake=0, Real=1])
+----------------------------------------------------------------------
+[[  3537,     43],
+ [    26,   4160]]
+
+4. CLASSIFICATION REPORT
+----------------------------------------------------------------------
+precision    recall  f1-score   support
+
+FAKE NEWS (0)     0.9927    0.9880    0.9903      3580
+REAL NEWS (1)     0.9898    0.9938    0.9918      4186
+
+     accuracy                         0.9911      7766
+    macro avg     0.9912    0.9909    0.9911      7766
+ weighted avg     0.9911    0.9911    0.9911      7766
+
+5. HONEST LIMITATIONS & SOURCE BIAS NOTE
+----------------------------------------------------------------------
+- Model learns lexical and stylistic patterns from historical 2016-2017 news data.
+- Many Real News samples contain publisher markers (e.g., '(Reuters)') which can
+  introduce source-style bias rather than verifying factual truth.
+- Unseen topics, modern slang, or short headlines outside the training distribution
+  may receive lower-confidence or inaccurate classifications.

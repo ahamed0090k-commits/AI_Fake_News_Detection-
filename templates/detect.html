@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Text News Detection — VeriNews AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="mode-tabs" aria-label="Analysis Modes">
+      <a href="{{ url_for('detect') }}" class="mode-tab active">Option A: Text Analysis</a>
+      <a href="{{ url_for('image_detect') }}" class="mode-tab">Option B: Image Analysis</a>
+      <a href="{{ url_for('combined_detect') }}" class="mode-tab">Option C: Text + Image</a>
+    </div>
+    <span class="section-tag">Mode 1 — NLP Classifier</span>
+    <h1 class="page-title">Text-Based News Detection</h1>
+    <p class="page-subtitle">
+      Enter a news headline and/or article content. Our TF-IDF + Logistic Regression model classifies
+      the text into <strong>Likely Real</strong>, <strong>Likely Fake</strong>, or <strong>Uncertain</strong>.
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  {% if model_error %}
+    <div class="alert alert-warning" role="alert" style="margin-bottom:24px;">
+      <div class="alert-content">
+        <i data-lucide="alert-triangle" style="width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+        <div><strong>Model Setup Required:</strong> {{ model_error }}</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-danger" id="clientValidationMsg" style="display:none;" role="alert"></div>
+
+  <div class="detect-layout">
+    <div class="card">
+      <form action="{{ url_for('detect') }}" method="POST" data-analysis-form="text" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label for="headline" class="form-label">News Headline (Optional if article provided)</label>
+          <input
+            type="text"
+            name="headline"
+            id="headline"
+            class="form-control"
+            value="{{ headline }}"
+            maxlength="300"
+            placeholder="e.g., Central bank releases quarterly inflation and employment report..."
+          >
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="news_text" class="form-label">Full Article or Social Media Post Text</label>
+          <textarea
+            name="news_text"
+            id="news_text"
+            class="form-control"
+            data-min-length="{{ min_news_length }}"
+            data-max-length="{{ max_news_length }}"
+            placeholder="Paste the full news article or social media text here..."
+          >{{ news_text }}</textarea>
+        </div>
+
+        <div class="textarea-meta">
+          <span>Combined minimum: {{ min_news_length }} characters (max {{ max_news_length }})</span>
+          <span id="charCounter" class="char-counter">0 / {{ max_news_length }} characters</span>
+        </div>
+
+        <div class="detect-actions">
+          <button
+            type="submit"
+            id="analyseBtn"
+            class="btn btn-primary btn-lg"
+            {% if model_error %}disabled{% endif %}
+          >
+            <i data-lucide="sparkles" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Analyse News
+          </button>
+
+          <button type="button" id="clearNewsBtn" class="btn btn-secondary btn-lg">
+            <i data-lucide="eraser" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Clear
+          </button>
+        </div>
+
+        <div class="loading-indicator" id="loadingIndicator" aria-live="polite">
+          <div class="loading-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Cleaning text and running TF-IDF + Logistic Regression classification...</span>
+          </div>
+          <div class="upload-progress-track"><div class="upload-progress-bar"></div></div>
+        </div>
+      </form>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <h2 class="card-title">Quick Test Samples</h2>
+        <p class="card-text" style="font-size:0.86rem;">
+          Insert a sample headline &amp; excerpt for demonstration:
+        </p>
+        <div class="sample-list">
+          <button
+            type="button"
+            class="sample-btn"
+            data-sample-headline="Central Bank Releases Quarterly Policy Report"
+            data-sample-text="WASHINGTON (Reuters) - The central bank published its quarterly monetary policy report on Wednesday, noting steady employment growth and moderate inflation across major industrial sectors."
+          >
+            <strong>Sample 1 (Formal News):</strong> Central bank quarterly monetary policy report...
+          </button>
+          <button
+            type="button"
+            class="sample-btn"
+            data-sample-headline="BREAKING SECRET WARNING THEY DON'T WANT YOU TO SEE"
+            data-sample-text="Anonymous online insiders claim every mobile tower will shut down permanently tomorrow unless citizens forward this viral conspiracy alert immediately!"
+          >
+            <strong>Sample 2 (Sensationalist Style):</strong> Breaking secret warning anonymous insiders...
+          </button>
+        </div>
+      </div>
+
+      <div class="disclaimer-box" style="margin-bottom:0;">
+        <i data-lucide="shield-alert" style="width:18px;height:18px;color:var(--indigo);flex-shrink:0;" aria-hidden="true"></i>
+        <span>{{ disclaimer_text }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

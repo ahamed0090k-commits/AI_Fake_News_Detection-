@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Dashboard — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-header">
+    <div>
+      <span class="section-tag">Personal Dashboard</span>
+      <h1 class="page-title">Welcome, {{ current_user.full_name }}</h1>
+      <p class="page-subtitle">
+        Launch any verification mode below and review real-time statistics from SQLite.
+      </p>
+    </div>
+
+    <a href="{{ url_for('history') }}" class="btn btn-secondary">
+      Manage Full History
+    </a>
+  </div>
+
+  <!-- Selectable Analysis Options (A, B, C) -->
+  <div class="grid-3" style="margin-bottom:28px;">
+    <a href="{{ url_for('detect') }}" class="card card-hover" style="color:inherit;">
+      <span class="badge badge-neutral" style="margin-bottom:10px;">OPTION A</span>
+      <h2 class="card-title">Text Analysis</h2>
+      <p class="card-text">Classify headlines and articles using TF-IDF + Logistic Regression.</p>
+    </a>
+
+    <a href="{{ url_for('image_detect') }}" class="card card-hover" style="color:inherit;">
+      <span class="badge badge-neutral" style="margin-bottom:10px;">OPTION B</span>
+      <h2 class="card-title">Image Analysis</h2>
+      <p class="card-text">Inspect metadata, dimensions, hashes, and visual integrity checks.</p>
+    </a>
+
+    <a href="{{ url_for('combined_detect') }}" class="card card-hover" style="color:inherit;">
+      <span class="badge badge-neutral" style="margin-bottom:10px;">OPTION C</span>
+      <h2 class="card-title">Text + Image Analysis</h2>
+      <p class="card-text">Evaluate multimodal consistency across text and image evidence.</p>
+    </a>
+  </div>
+
+  <!-- Real SQLite Statistics -->
+  <div class="grid-4" style="margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-top"><span>Total Analyses</span></div>
+      <div class="stat-number">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span>Text Analyses</span></div>
+      <div class="stat-number">{{ stats.text }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span>Image Analyses</span></div>
+      <div class="stat-number">{{ stats.image }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span>Combined Analyses</span></div>
+      <div class="stat-number">{{ stats.combined }}</div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:28px;">
+    <div class="stat-card">
+      <div class="stat-top"><span>Likely Real Assessments</span></div>
+      <div class="stat-number green">{{ stats.likely_real }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span>Potentially Misleading</span></div>
+      <div class="stat-number red">{{ stats.misleading }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><span>Uncertain / Insufficient</span></div>
+      <div class="stat-number yellow">{{ stats.uncertain }}</div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <div>
+        <h2 style="margin:0;font-size:1.15rem;">Recent Activity</h2>
+        <span style="font-size:0.85rem;color:var(--text-gray);">Your 5 most recent analyses saved in SQLite</span>
+      </div>
+      {% if recent_activity %}
+        <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">View All History</a>
+      {% endif %}
+    </div>
+
+    {% if recent_activity %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Content / Image</th>
+              <th>Assessment</th>
+              <th>Date (UTC)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in recent_activity %}
+              {% set cat = map_category_badge(row.combined_assessment) %}
+              <tr>
+                <td><span class="badge badge-neutral" style="text-transform:uppercase;">{{ row.analysis_type }}</span></td>
+                <td class="news-snippet">
+                  {% if row.news_text %}
+                    {{ row.news_text[:110] }}{% if row.news_text|length > 110 %}...{% endif %}
+                  {% elif row.image_path %}
+                    Image: {{ row.image_path }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-{{ cat }}">{{ row.combined_assessment }}</span></td>
+                <td style="white-space:nowrap;color:var(--text-gray);">{{ row.created_at }}</td>
+                <td>
+                  <a href="{{ url_for('view_history_result', record_id=row.id) }}" class="btn btn-secondary btn-sm">
+                    View Result
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No Analyses Recorded Yet</h3>
+        <p style="margin:0 0 18px;">
+          Run your first Text, Image, or Combined analysis to see statistics and activity here.
+        </p>
+        <a href="{{ url_for('detect') }}" class="btn btn-primary">Start Text Analysis</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

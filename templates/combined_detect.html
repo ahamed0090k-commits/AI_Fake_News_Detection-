@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Combined Text + Image Analysis — VeriNews AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="mode-tabs" aria-label="Analysis Modes">
+      <a href="{{ url_for('detect') }}" class="mode-tab">Option A: Text Analysis</a>
+      <a href="{{ url_for('image_detect') }}" class="mode-tab">Option B: Image Analysis</a>
+      <a href="{{ url_for('combined_detect') }}" class="mode-tab active">Option C: Text + Image</a>
+    </div>
+    <span class="section-tag">Mode 3 — Multimodal Verification</span>
+    <h1 class="page-title">Combined Text + Image News Analysis</h1>
+    <p class="page-subtitle">
+      Submit both a news article/headline and its accompanying image. The system analyses each
+      signal separately, checks metadata &amp; date consistency, and produces an overall assessment.
+    </p>
+  </div>
+</section>
+
+<section class="container">
+  {% if model_error %}
+    <div class="alert alert-warning" role="alert" style="margin-bottom:24px;">
+      <div class="alert-content">
+        <i data-lucide="alert-triangle" style="width:20px;height:20px;flex-shrink:0;" aria-hidden="true"></i>
+        <div><strong>Text Model Notice:</strong> {{ model_error }} Image and metadata checks will still run.</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-danger" id="clientValidationMsg" style="display:none;" role="alert"></div>
+
+  <div class="detect-layout">
+    <div class="card">
+      <form
+        action="{{ url_for('combined_detect') }}"
+        method="POST"
+        enctype="multipart/form-data"
+        data-analysis-form="combined"
+        novalidate
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label for="headline" class="form-label">News Headline (Optional)</label>
+          <input
+            type="text"
+            name="headline"
+            id="headline"
+            class="form-control"
+            value="{{ headline }}"
+            maxlength="300"
+            placeholder="Enter the news headline..."
+          >
+        </div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="news_text" class="form-label">News Article or Claim Text</label>
+          <textarea
+            name="news_text"
+            id="news_text"
+            class="form-control"
+            style="min-height:150px;"
+            data-min-length="{{ min_news_length }}"
+            data-max-length="{{ max_news_length }}"
+            placeholder="Paste the news article or claim text..."
+          >{{ news_text }}</textarea>
+        </div>
+
+        <div class="textarea-meta" style="margin-bottom:20px;">
+          <span>Minimum {{ min_news_length }} characters</span>
+          <span id="charCounter" class="char-counter">0 / {{ max_news_length }} characters</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="image_file">Related News Image (JPG, JPEG, PNG, WEBP — max {{ max_image_mb }} MB)</label>
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop related image or browse">
+            <div class="drop-zone-icon" aria-hidden="true">
+              <i data-lucide="image-plus"></i>
+            </div>
+            <div style="font-weight:600;margin-bottom:4px;">Drag &amp; drop the accompanying image</div>
+            <div style="font-size:0.85rem;color:var(--text-gray);margin-bottom:12px;">
+              JPG, JPEG, PNG, WEBP up to {{ max_image_mb }} MB
+            </div>
+            <button type="button" id="browseImageBtn" class="btn btn-secondary btn-sm">
+              Browse Image
+            </button>
+            <input
+              type="file"
+              id="image_file"
+              name="image_file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              data-max-mb="{{ max_image_mb }}"
+              style="display:none;"
+            >
+          </div>
+
+          <div class="image-preview-box" id="imagePreviewBox">
+            <img id="imagePreviewImg" class="image-preview-img" src="" alt="Related image preview">
+            <div class="image-preview-meta">
+              <div>
+                <strong id="imagePreviewName"></strong>
+                <span id="imagePreviewSize" style="margin-left:8px;"></span>
+              </div>
+              <button type="button" id="removeImageBtn" class="btn btn-ghost-danger btn-sm">
+                Remove Image
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="detect-actions">
+          <button type="submit" id="analyseBtn" class="btn btn-primary btn-lg">
+            <i data-lucide="layers" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Analyse Text &amp; Image
+          </button>
+          <button type="button" id="clearNewsBtn" class="btn btn-secondary btn-lg">
+            Clear Text
+          </button>
+        </div>
+
+        <div class="loading-indicator" id="loadingIndicator" aria-live="polite">
+          <div class="loading-row">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Running text NLP, image inspection, and multimodal consistency checks...</span>
+          </div>
+          <div class="upload-progress-track"><div class="upload-progress-bar"></div></div>
+        </div>
+      </form>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:20px;">
+      <div class="card">
+        <h2 class="card-title">Possible Combined Outcomes</h2>
+        <ul style="margin:8px 0 0;padding-left:18px;color:var(--text-gray);font-size:0.9rem;">
+          <li><strong>Likely consistent:</strong> Real-news text patterns + clean image checks.</li>
+          <li><strong>Potentially misleading:</strong> Fake-news text patterns or image editing indicators.</li>
+          <li><strong>Context mismatch:</strong> Image metadata/date appears unrelated to the text.</li>
+          <li><strong>Insufficient evidence:</strong> Signals are ambiguous or unverified.</li>
+        </ul>
+      </div>
+
+      <div class="disclaimer-box" style="margin-bottom:0;">
+        <i data-lucide="shield-alert" style="width:18px;height:18px;color:var(--indigo);flex-shrink:0;" aria-hidden="true"></i>
+        <span>{{ disclaimer_text }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

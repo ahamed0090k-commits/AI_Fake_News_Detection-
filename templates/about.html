@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}About Multimodal AI Detection — VeriNews AI{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <span class="section-tag">Academic Documentation</span>
+    <h1 class="page-title">About the Multimodal Fake News Detection System</h1>
+    <p class="page-subtitle">
+      Understand Fake News, AI, Machine Learning, NLP, Computer Vision, Image Manipulation,
+      Multimodal Evidence Fusion, and honest system limitations.
+    </p>
+  </div>
+</section>
+
+<section class="container" style="padding-bottom:64px;">
+  <div class="grid-2" style="margin-bottom:24px;">
+    <article class="card">
+      <h2 class="card-title">1. What Is Fake News?</h2>
+      <p class="card-text">
+        Fake news refers to fabricated, manipulated, or out-of-context information presented as
+        credible journalism—including misleading headlines, altered photographs, or real images
+        shared with false captions.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">2. Artificial Intelligence (AI)</h2>
+      <p class="card-text">
+        Artificial Intelligence enables software systems to assist with tasks such as language
+        pattern analysis and visual inspection, supporting human critical reading without replacing
+        editorial verification.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">3. Machine Learning (ML)</h2>
+      <p class="card-text">
+        Machine Learning algorithms learn statistical decision boundaries from labelled historical
+        examples. Our text classifier is trained on a stratified split of Kaggle's Fake and Real
+        News dataset using TF-IDF + Logistic Regression.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">4. Natural Language Processing (NLP)</h2>
+      <p class="card-text">
+        NLP standardizes raw text (lowercasing, removing URLs/HTML/symbols) and converts words and
+        bigrams into TF-IDF feature vectors so Logistic Regression can estimate linguistic pattern
+        probabilities.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">5. Computer Vision (CV)</h2>
+      <p class="card-text">
+        Computer Vision processes pixel arrays and file structures. Using Pillow and OpenCV, our
+        image analyzer validates image decoding, dimensions, sharpness, contrast, JPEG compression
+        residuals, and perceptual hashes (dHash).
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">6. Image Manipulation &amp; Metadata</h2>
+      <p class="card-text">
+        Editing tools (e.g., Photoshop, GIMP, or AI generators) sometimes leave software tags in
+        EXIF/PNG metadata. However, social platforms strip metadata on upload—so missing EXIF is
+        never treated as proof of tampering.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">7. Multimodal Analysis</h2>
+      <p class="card-text">
+        Multimodal analysis keeps text classification, image inspection, and text-image metadata
+        consistency visible separately instead of blindly averaging unrelated probabilities,
+        flagging context mismatches or uncertainty honestly.
+      </p>
+    </article>
+
+    <article class="card">
+      <h2 class="card-title">8. Project Limitations</h2>
+      <ul style="margin:8px 0 0;padding-left:18px;color:var(--text-gray);font-size:0.93rem;">
+        <li><strong>No Real-Time Fact-Checking:</strong> Does not query live news wires or fact databases.</li>
+        <li><strong>Historical Text Bias:</strong> Text classifier reflects 2016–2017 Kaggle data and wire-service markers like <code>(Reuters)</code>.</li>
+        <li><strong>No Pretrained Deepfake Model:</strong> Without a labelled manipulation dataset, image analysis provides technical and metadata evidence only.</li>
+        <li><strong>Uncertain Cases:</strong> Borderline or unverified inputs are explicitly marked <em>Uncertain</em> or <em>Insufficient evidence</em>.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Verify News with the Power of AI — VeriNews AI{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="section-tag">
+        <i data-lucide="layers" style="width:14px;height:14px;" aria-hidden="true"></i>
+        Multimodal Text &amp; Image Analysis
+      </span>
+      <h1 class="hero-title">Verify News with the Power of AI</h1>
+      <p class="hero-description">
+        Analyse news articles and images using Artificial Intelligence to identify potentially
+        misleading information.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('detect') }}" class="btn btn-primary btn-lg">
+          <i data-lucide="file-text" style="width:18px;height:18px;" aria-hidden="true"></i>
+          Analyse News
+        </a>
+        <a href="{{ url_for('image_detect') }}" class="btn btn-blue btn-lg">
+          <i data-lucide="image" style="width:18px;height:18px;" aria-hidden="true"></i>
+          Upload Image
+        </a>
+        <a href="#features" class="btn btn-secondary btn-lg">
+          Explore Features
+        </a>
+      </div>
+      <div class="hero-note">
+        <i data-lucide="info" style="width:16px;height:16px;color:var(--indigo);" aria-hidden="true"></i>
+        <span>Supports Text Detection, Image Inspection, and Combined Multimodal Assessment.</span>
+      </div>
+    </div>
+
+    <div class="hero-preview-card" aria-label="Multimodal pipeline overview">
+      <div class="preview-header">
+        <span style="font-weight:700;font-size:0.95rem;">Three-Mode Verification Workspace</span>
+        <span class="badge badge-neutral">NLP + CV</span>
+      </div>
+
+      <div class="preview-item">
+        <div style="font-size:0.88rem;font-weight:600;">Mode 1: Text-Based Detection</div>
+        <div class="preview-meta">
+          <span>TF-IDF + Logistic Regression</span>
+          <span class="badge badge-green">Likely Real / Fake / Uncertain</span>
+        </div>
+      </div>
+
+      <div class="preview-item">
+        <div style="font-size:0.88rem;font-weight:600;">Mode 2: Image Technical Analysis</div>
+        <div class="preview-meta">
+          <span>Dimensions, EXIF, Hash &amp; OpenCV</span>
+          <span class="badge badge-yellow">Evidence-Based Reporting</span>
+        </div>
+      </div>
+
+      <div class="preview-item">
+        <div style="font-size:0.88rem;font-weight:600;">Mode 3: Combined Multimodal</div>
+        <div class="preview-meta">
+          <span>Text + Image + Consistency Check</span>
+          <span class="badge badge-neutral">Context Mismatch Detection</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. How It Works -->
+<section class="section section-muted" id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">Transparent Multimodal Verification Workflow</h2>
+      <p class="section-subtitle">
+        Choose the analysis mode that matches your evidence—text alone, an image alone, or both
+        combined—with separate results and honest uncertainty handling.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <span class="step-number">1</span>
+        <h3 class="card-title">Select Analysis Mode</h3>
+        <p class="card-text">
+          Submit a news headline/article, upload a JPG/PNG/WEBP image, or combine both inputs.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-number">2</span>
+        <h3 class="card-title">Security &amp; Validation</h3>
+        <p class="card-text">
+          Text is checked for minimum content; uploaded images are decoded and verified by Pillow &amp; OpenCV.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-number">3</span>
+        <h3 class="card-title">Parallel Signal Checks</h3>
+        <p class="card-text">
+          NLP classifies text patterns while CV inspects metadata, hashes, sharpness, and compression stats.
+        </p>
+      </div>
+      <div class="card">
+        <span class="step-number">4</span>
+        <h3 class="card-title">Calibrated Assessment</h3>
+        <p class="card-text">
+          Displays Green, Red, or Yellow status cards with explicit limitations and saves to SQLite history.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Three Analysis Modes (Text, Image, Combined) -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Three Analysis Modes</span>
+      <h2 class="section-title">Text Detection, Image Analysis &amp; Combined Assessment</h2>
+    </div>
+
+    <div class="grid-3">
+      <article class="card card-hover">
+        <div class="card-icon">
+          <i data-lucide="file-text" aria-hidden="true"></i>
+        </div>
+        <h3 class="card-title">Text Detection</h3>
+        <p class="card-text" style="margin-bottom:16px;">
+          Analyses news headlines and articles using TF-IDF vectorization and Logistic Regression,
+          returning <em>Likely Real</em>, <em>Likely Fake</em>, or <em>Uncertain</em> when borderline.
+        </p>
+        <a href="{{ url_for('detect') }}" class="btn btn-secondary btn-sm">Open Text Analysis</a>
+      </article>
+
+      <article class="card card-hover">
+        <div class="card-icon">
+          <i data-lucide="image" aria-hidden="true"></i>
+        </div>
+        <h3 class="card-title">Image Analysis</h3>
+        <p class="card-text" style="margin-bottom:16px;">
+          Inspects file validity, dimensions, EXIF/software metadata, perceptual dHash, SHA-256,
+          and OpenCV visual metrics—honestly returning <em>Insufficient evidence</em> when needed.
+        </p>
+        <a href="{{ url_for('image_detect') }}" class="btn btn-secondary btn-sm">Open Image Analysis</a>
+      </article>
+
+      <article class="card card-hover">
+        <div class="card-icon">
+          <i data-lucide="layers" aria-hidden="true"></i>
+        </div>
+        <h3 class="card-title">Combined Analysis</h3>
+        <p class="card-text" style="margin-bottom:16px;">
+          Evaluates both text and image separately, checks metadata/date semantic consistency for
+          context mismatches, and avoids misleading probability averaging.
+        </p>
+        <a href="{{ url_for('combined_detect') }}" class="btn btn-primary btn-sm">Open Combined Mode</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Project Features -->
+<section class="section section-muted" id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Project Features</span>
+      <h2 class="section-title">Engineered for Security, Clarity &amp; Academic Rigour</h2>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3 class="card-title">Secure Image Handling</h3>
+        <p class="card-text">
+          Validates true image bytes via Pillow &amp; OpenCV rather than trusting file extensions,
+          caps uploads at {{ max_image_mb }} MB, and randomizes stored filenames.
+        </p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Honest Uncertainty Handling</h3>
+        <p class="card-text">
+          Never invents image authenticity scores or treats missing EXIF metadata as proof of
+          manipulation; flags uncertain cases clearly in Yellow.
+        </p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">SQLite Analytics &amp; History</h3>
+        <p class="card-text">
+          Registered users get real-time statistics across Text, Image, and Combined modes plus a
+          searchable, deletable personal history.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. About Section -->
+<section class="section">
+  <div class="container">
+    <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:32px;">
+      <div style="max-width:650px;">
+        <span class="section-tag">About This Project</span>
+        <h2 class="card-title" style="font-size:1.5rem;">Built for B.tech-IT Final-Year Evaluation &amp; Responsible AI</h2>
+        <p class="card-text">
+          Explore full explanations of Natural Language Processing, TF-IDF, Logistic Regression,
+          Computer Vision integrity checks, multimodal evidence fusion, and honest system
+          limitations on the About page.
+        </p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ url_for('about') }}" class="btn btn-secondary btn-lg">Read About Page</a>
+        <a href="{{ url_for('combined_detect') }}" class="btn btn-primary btn-lg">Try Combined Analysis</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

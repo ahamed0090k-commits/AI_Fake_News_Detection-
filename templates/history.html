@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History — VeriNews AI{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="dashboard-header">
+    <div>
+      <span class="section-tag">History Management</span>
+      <h1 class="page-title">Your Multimodal Analysis History</h1>
+      <p class="page-subtitle">
+        Review or delete your saved Text, Image, and Combined assessments ({{ total_records }} total).
+      </p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('detect') }}" class="btn btn-primary">New Text Analysis</a>
+      <a href="{{ url_for('image_detect') }}" class="btn btn-blue">New Image Analysis</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+    </div>
+  </div>
+
+  <div class="table-card">
+    {% if records %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Type</th>
+              <th>Submitted Text</th>
+              <th>Image</th>
+              <th>Assessment</th>
+              <th>Date (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in records %}
+              {% set cat = map_category_badge(row.combined_assessment) %}
+              <tr>
+                <td>{{ ((page - 1) * per_page) + loop.index }}</td>
+                <td><span class="badge badge-neutral" style="text-transform:uppercase;">{{ row.analysis_type }}</span></td>
+                <td class="news-snippet">
+                  {% if row.news_text %}
+                    {{ row.news_text[:120] }}{% if row.news_text|length > 120 %}...{% endif %}
+                  {% else %}
+                    <span style="color:var(--text-gray);">Image-only analysis</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if row.image_path %}
+                    <img
+                      src="{{ url_for('uploaded_file', filename=row.image_path) }}"
+                      alt="Uploaded thumbnail"
+                      class="history-thumb"
+                    >
+                  {% else %}
+                    <span style="color:var(--text-gray);">—</span>
+                  {% endif %}
+                </td>
+                <td><span class="badge badge-{{ cat }}">{{ row.combined_assessment }}</span></td>
+                <td style="white-space:nowrap;color:var(--text-gray);">{{ row.created_at }}</td>
+                <td style="white-space:nowrap;">
+                  <a href="{{ url_for('view_history_result', record_id=row.id) }}" class="btn btn-secondary btn-sm">
+                    View Result
+                  </a>
+                  <form
+                    action="{{ url_for('delete_history', record_id=row.id) }}"
+                    method="POST"
+                    data-confirm-delete
+                    style="display:inline;"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="page" value="{{ page }}">
+                    <button type="submit" class="btn btn-ghost-danger btn-sm">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if total_pages > 1 %}
+        <div class="pagination">
+          <span style="font-size:0.88rem;color:var(--text-gray);">
+            Page {{ page }} of {{ total_pages }} ({{ total_records }} records)
+          </span>
+          <div class="pagination-controls">
+            {% if page > 1 %}
+              <a href="{{ url_for('history', page=page - 1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+              <a href="{{ url_for('history', page=page + 1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <h3>Your Analysis History Is Empty</h3>
+        <p style="margin:0 0 18px;">
+          Any Text, Image, or Combined analysis performed while logged in is saved automatically here.
+        </p>
+        <a href="{{ url_for('combined_detect') }}" class="btn btn-primary">Try Combined Analysis</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

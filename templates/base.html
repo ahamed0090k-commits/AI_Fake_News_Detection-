@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Multimodal AI-Based Fake News Detection System using Text NLP and Image Technical Analysis.">
+  <title>{% block title %}VeriNews AI — Multimodal Fake News Detection{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="VeriNews AI Logo" class="brand-logo">
+        <span>VeriNews AI</span>
+        <span class="brand-badge">Multimodal</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+      >
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+              Home
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('detect') }}" class="nav-link {% if request.endpoint == 'detect' %}active{% endif %}">
+              Text Analysis
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('image_detect') }}" class="nav-link {% if request.endpoint == 'image_detect' %}active{% endif %}">
+              Image Analysis
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('combined_detect') }}" class="nav-link {% if request.endpoint == 'combined_detect' %}active{% endif %}">
+              Combined
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('about') }}" class="nav-link {% if request.endpoint == 'about' %}active{% endif %}">
+              About
+            </a>
+          </li>
+          {% if current_user %}
+            <li>
+              <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint in ['history', 'view_history_result'] %}active{% endif %}">
+                History
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          {% if current_user %}
+            <span class="nav-user-pill">
+              <i data-lucide="user" style="width:14px;height:14px;" aria-hidden="true"></i>
+              {{ current_user.full_name }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-container" role="region" aria-label="Notifications">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="alert">
+              <div class="alert-content">
+                <span>{{ message }}</span>
+              </div>
+              <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss message">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="VeriNews AI Logo" class="brand-logo">
+            <span>Multimodal Fake News Detection System</span>
+          </div>
+          <p style="margin:0; font-size:0.9rem; line-height:1.6;">
+            An educational Multimodal AI project combining NLP text classification (TF-IDF +
+            Logistic Regression), Computer Vision technical checks (Pillow + OpenCV), and SQLite
+            history tracking.
+          </p>
+        </div>
+        <div>
+          <h4>Analysis Modes</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('detect') }}">Text-Based Detection</a></li>
+            <li><a href="{{ url_for('image_detect') }}">Image Technical Analysis</a></li>
+            <li><a href="{{ url_for('combined_detect') }}">Combined Text + Image</a></li>
+            <li><a href="{{ url_for('about') }}">Methodology &amp; Limitations</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <ul class="footer-links">
+            {% if current_user %}
+              <li><a href="{{ url_for('dashboard') }}">User Dashboard</a></li>
+              <li><a href="{{ url_for('history') }}">Analysis History</a></li>
+              <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            {% else %}
+              <li><a href="{{ url_for('login') }}">Login</a></li>
+              <li><a href="{{ url_for('register') }}">Register</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Educational Academic Project — B.tech information technology</span>
+        <span>Technical and ML pattern checks do not guarantee real-world factual verification.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</body>
+</html>
